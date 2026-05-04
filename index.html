@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KINGDOM OF ZOO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Rajdhani:wght@300;400;500;600;700&family=Cinzel:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --gold-dim: rgba(201,168,76,0.15);
+    --danger: #D94F3D;
+    --danger-dim: rgba(217,79,61,0.15);
+    --bg: #050608;
+    --bg2: #0A0C0F;
+    --bg3: #0F1218;
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.08);
+    --text: #E8E0D0;
+    --text-dim: rgba(232,224,208,0.55);
+    --text-faint: rgba(232,224,208,0.25);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid rgba(201,168,76,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 0 60px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(5,6,8,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(201,168,76,0.08);
+  }
+
+  .nav-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .nav-logo span {
+    color: var(--text-dim);
+    font-weight: 400;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    display: block;
+    margin-top: -2px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0; right: 100%;
+    height: 1px;
+    background: var(--gold);
+    transition: right 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { right: 0; }
+
+  .nav-cta {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--bg);
+    background: var(--gold);
+    border: none;
+    padding: 10px 24px;
+    cursor: none;
+    transition: background 0.3s, transform 0.2s;
+  }
+  .nav-cta:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  /* HERO */
+  .hero {
+    height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: -10%;
+    background-image: url('https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=1920&q=80');
+    background-size: cover;
+    background-position: center 30%;
+    transform-origin: center;
+    will-change: transform;
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(5,6,8,0.85) 0%,
+      rgba(5,6,8,0.4) 50%,
+      rgba(5,6,8,0.75) 100%
+    );
+  }
+
+  .hero-overlay2 {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center bottom, rgba(201,168,76,0.08) 0%, transparent 70%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 900px;
+    padding: 0 40px;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 28px;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    line-height: 0.9;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    margin-bottom: 32px;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .hero-title .of {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 0.5em;
+    color: var(--text-dim);
+    display: block;
+    letter-spacing: 0.3em;
+    margin: 4px 0;
+  }
+
+  .hero-title .zoo {
+    color: var(--gold);
+    display: block;
+  }
+
+  .hero-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+    max-width: 540px;
+    margin: 0 auto 48px;
+    font-style: italic;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .btn-primary {
+    padding: 15px 40px;
+    background: var(--gold);
+    color: var(--bg);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    border: none;
+    cursor: none;
+    transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(201,168,76,0.35);
+  }
+
+  .btn-secondary {
+    padding: 15px 40px;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    border: 1px solid var(--glass-border);
+    cursor: none;
+    transition: border-color 0.3s, color 0.3s, transform 0.2s;
+    text-decoration: none;
+    display: inline-block;
+    backdrop-filter: blur(10px);
+  }
+  .btn-secondary:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-faint);
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    z-index: 2;
+    animation: scrollBounce 2s ease-in-out infinite;
+  }
+
+  .hero-scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollBounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* SECTION COMMONS */
+  section { padding: 120px 60px; }
+
+  .section-header {
+    margin-bottom: 70px;
+    position: relative;
+  }
+
+  .section-eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+
+  .section-title em {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--text-dim);
+    font-size: 0.85em;
+  }
+
+  .section-line {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(to right, var(--gold), transparent);
+    margin-top: 24px;
+  }
+
+  .section-subtitle {
+    color: var(--text-dim);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    max-width: 500px;
+    margin-top: 20px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+  }
+
+  /* ROYAL WILDLIFE SECTION */
+  #royal { background: var(--bg); }
+
+  .animals-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+  }
+
+  @media (min-width: 1024px) {
+    .animals-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .animal-card {
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    aspect-ratio: 3/4;
+    background: var(--bg2);
+  }
+
+  .animal-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.5s;
+    filter: grayscale(20%) contrast(1.05);
+  }
+
+  .animal-card:hover img {
+    transform: scale(1.08);
+    filter: grayscale(0%) contrast(1.1);
+  }
+
+  .animal-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(5,6,8,0.95) 0%, rgba(5,6,8,0.3) 45%, transparent 70%);
+    transition: background 0.5s;
+  }
+
+  .animal-card:hover .animal-overlay {
+    background: linear-gradient(0deg, rgba(5,6,8,0.98) 0%, rgba(5,6,8,0.5) 50%, rgba(5,6,8,0.2) 80%);
+  }
+
+  .animal-info {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 30px 28px;
+    transform: translateY(0);
+    transition: transform 0.4s ease;
+  }
+
+  .animal-genus {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+    font-style: italic;
+  }
+
+  .animal-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .animal-lesson-tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    padding: 4px 10px;
+    display: inline-block;
+    margin-bottom: 14px;
+    backdrop-filter: blur(8px);
+  }
+
+  .animal-excerpt {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.95rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+    font-style: italic;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease, opacity 0.4s;
+    opacity: 0;
+  }
+
+  .animal-card:hover .animal-excerpt {
+    max-height: 80px;
+    opacity: 1;
+  }
+
+  .animal-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-top: 16px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.3s 0.1s, transform 0.3s 0.1s;
+    cursor: none;
+    background: none;
+    border: none;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+  }
+
+  .animal-cta::after {
+    content: '→';
+    font-size: 0.8rem;
+    transition: transform 0.3s;
+  }
+
+  .animal-card:hover .animal-cta {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .animal-cta:hover::after { transform: translateX(4px); }
+
+  /* ENDANGERED SECTION */
+  #endangered {
+    background: var(--bg2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #endangered::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--danger), transparent);
+  }
+
+  .endangered-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  @media (min-width: 1024px) {
+    .endangered-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .endangered-card {
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    border: 1px solid rgba(217,79,61,0.2);
+    background: var(--bg3);
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .endangered-card:hover {
+    border-color: var(--danger);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(217,79,61,0.15);
+  }
+
+  .endangered-img-wrap {
+    aspect-ratio: 1;
+    overflow: hidden;
+  }
+
+  .endangered-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.7s ease, filter 0.5s;
+    filter: grayscale(40%) contrast(1.1);
+  }
+
+  .endangered-card:hover img {
+    transform: scale(1.06);
+    filter: grayscale(0%) contrast(1.1);
+  }
+
+  .endangered-body {
+    padding: 22px 22px 24px;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.55rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--danger);
+    border: 1px solid rgba(217,79,61,0.35);
+    padding: 4px 10px;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .status-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--danger);
+    animation: pulse-red 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse-red {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .endangered-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .endangered-pop {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+  .endangered-pop strong { color: var(--danger); font-size: 1.1rem; }
+
+  .endangered-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    line-height: 1.65;
+    font-style: italic;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--bg3);
+    border-top: 1px solid rgba(217,79,61,0.15);
+    border-bottom: 1px solid rgba(217,79,61,0.15);
+    padding: 50px 60px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 40px;
+    text-align: center;
+  }
+
+  .stat-item { }
+
+  .stat-num {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--danger);
+    display: block;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  /* EDUCATIONAL HUB */
+  #education { background: var(--bg); }
+
+  .edu-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  @media (min-width: 900px) {
+    .edu-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .edu-card {
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    background: var(--bg2);
+    border: 1px solid var(--glass-border);
+    transition: border-color 0.4s, transform 0.4s;
+    padding: 0;
+  }
+
+  .edu-card:hover {
+    border-color: rgba(201,168,76,0.3);
+    transform: translateY(-6px);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,168,76,0.1);
+  }
+
+  .edu-img-wrap {
+    aspect-ratio: 16/9;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .edu-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.7s ease;
+    filter: brightness(0.7) saturate(0.8);
+  }
+
+  .edu-card:hover .edu-img-wrap img {
+    transform: scale(1.06);
+    filter: brightness(0.85) saturate(1);
+  }
+
+  .edu-num {
+    position: absolute;
+    top: 18px; right: 18px;
+    font-family: 'Cinzel', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: rgba(201,168,76,0.2);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .edu-body {
+    padding: 28px 28px 32px;
+  }
+
+  .edu-tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .edu-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+    line-height: 1.2;
+  }
+
+  .edu-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+    font-style: italic;
+    margin-bottom: 20px;
+  }
+
+  .edu-divider {
+    width: 40px;
+    height: 1px;
+    background: var(--gold-dim);
+    margin-bottom: 16px;
+  }
+
+  .edu-keypoint {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .edu-keypoint strong {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* GALLERY */
+  #gallery {
+    background: var(--bg2);
+    padding-bottom: 0;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto;
+    gap: 3px;
+    margin-top: 60px;
+  }
+
+  @media (max-width: 768px) {
+    .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .gallery-item {
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    background: var(--bg3);
+  }
+
+  .gallery-item:nth-child(1) { grid-column: span 2; aspect-ratio: 16/7; }
+  .gallery-item:nth-child(2) { aspect-ratio: 3/4; }
+  .gallery-item:nth-child(3) { aspect-ratio: 4/3; }
+  .gallery-item:nth-child(4) { aspect-ratio: 4/3; }
+  .gallery-item:nth-child(5) { grid-column: span 2; aspect-ratio: 16/6; }
+
+  .gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.5s;
+    filter: grayscale(15%);
+  }
+
+  .gallery-item:hover img {
+    transform: scale(1.06);
+    filter: grayscale(0%);
+  }
+
+  .gallery-caption {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(5,6,8,0.9) 0%, transparent 60%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 24px;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .gallery-item:hover .gallery-caption { opacity: 1; }
+
+  .gallery-caption-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .gallery-caption-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    font-style: italic;
+  }
+
+  /* MODAL */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5,6,8,0.92);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+    backdrop-filter: blur(12px);
+  }
+
+  .modal-backdrop.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    position: relative;
+    max-width: 900px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--bg2);
+    border: 1px solid var(--glass-border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    transform: translateY(30px) scale(0.97);
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @media (max-width: 768px) {
+    .modal { grid-template-columns: 1fr; }
+  }
+
+  .modal-backdrop.active .modal {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-img-wrap {
+    position: relative;
+    overflow: hidden;
+    min-height: 400px;
+  }
+
+  .modal-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .modal-img-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 60%, var(--bg2) 100%);
+  }
+
+  .modal-body {
+    padding: 50px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .modal-category {
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .modal-category::before {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--gold);
+  }
+
+  .modal-title {
+    font-family: 'Cinzel', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    line-height: 1.1;
+  }
+
+  .modal-genus {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--text-dim);
+    margin-bottom: 24px;
+  }
+
+  .modal-lesson-tag {
+    display: inline-block;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    padding: 6px 14px;
+    margin-bottom: 24px;
+    backdrop-filter: blur(8px);
+  }
+
+  .modal-divider {
+    width: 40px; height: 1px;
+    background: linear-gradient(to right, var(--gold), transparent);
+    margin-bottom: 24px;
+  }
+
+  .modal-lesson-head {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .modal-lesson-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    color: var(--text-dim);
+    line-height: 1.75;
+    font-style: italic;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    width: 36px; height: 36px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    color: var(--text-dim);
+    font-size: 1.2rem;
+    cursor: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transition: background 0.3s, color 0.3s, border-color 0.3s;
+    backdrop-filter: blur(8px);
+  }
+  .modal-close:hover {
+    background: rgba(217,79,61,0.15);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg);
+    border-top: 1px solid var(--glass-border);
+    padding: 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  .footer-brand {
+    font-family: 'Cinzel', serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  .footer-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--text-faint);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .footer-col-title {
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  .footer-bottom {
+    background: var(--bg);
+    border-top: 1px solid var(--glass-border);
+    padding: 20px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-copy {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+  }
+
+  /* Scroll animations */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Noise texture overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9997;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 150px;
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 0 24px; }
+    nav .nav-links, .nav-cta { display: none; }
+    section { padding: 80px 24px; }
+    .hero-title { font-size: clamp(2.8rem, 12vw, 5rem); }
+    .hero-actions { flex-direction: column; align-items: center; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); padding: 40px 24px; }
+    footer { grid-template-columns: 1fr; padding: 40px 24px; }
+    .footer-bottom { padding: 20px 24px; flex-direction: column; gap: 10px; text-align: center; }
+    .gallery-item:nth-child(1) { grid-column: span 2; }
+    .gallery-item:nth-child(5) { grid-column: span 2; }
+  }
+
+  .gold-line {
+    display: block;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    KINGDOM OF ZOO
+    <span>Wildlife Conservation</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#royal">Royal Wildlife</a></li>
+    <li><a href="#endangered">Endangered</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+  </ul>
+  <button class="nav-cta" onclick="scrollToSection('#endangered')">Support Now</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg" id="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-overlay2"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow" id="hero-eyebrow">Wildlife Conservation · Education · Legacy</p>
+    <h1 class="hero-title" id="hero-title">
+      KINGDOM
+      <span class="of">of the</span>
+      <span class="zoo">ZOO</span>
+    </h1>
+    <p class="hero-desc" id="hero-desc">
+      Where apex predators reign supreme and the ancient laws of nature command reverence. Step into a world where every creature is a lesson written in blood and survival.
+    </p>
+    <div class="hero-actions" id="hero-actions">
+      <a href="#royal" class="btn-primary">Explore Kingdom</a>
+      <a href="#education" class="btn-secondary">Learn & Discover</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<span class="gold-line"></span>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item reveal">
+    <span class="stat-num">41,000+</span>
+    <span class="stat-label">Species Threatened<br>with Extinction</span>
+  </div>
+  <div class="stat-item reveal">
+    <span class="stat-num">68%</span>
+    <span class="stat-label">Wildlife Population<br>Decline Since 1970</span>
+  </div>
+  <div class="stat-item reveal">
+    <span class="stat-num">1M</span>
+    <span class="stat-label">Species at Risk<br>of Extinction</span>
+  </div>
+  <div class="stat-item reveal">
+    <span class="stat-num">150+</span>
+    <span class="stat-label">Species Lost<br>Daily</span>
+  </div>
+</div>
+
+<!-- ROYAL WILDLIFE -->
+<section id="royal">
+  <div class="section-header reveal">
+    <span class="section-eyebrow">I. The Apex Court</span>
+    <h2 class="section-title">Royal <em>Wildlife</em></h2>
+    <div class="section-line"></div>
+    <p class="section-subtitle">These sovereign creatures occupy the pinnacle of their ecosystems — living lessons in power, strategy, and ecological balance.</p>
+  </div>
+  <div class="animals-grid">
+    <!-- Lion -->
+    <div class="animal-card reveal" onclick="openModal('lion')">
+      <img src="https://images.unsplash.com/photo-1551969014-7d2c4cddf0b6?w=800&q=80" alt="Lion" loading="lazy">
+      <div class="animal-overlay"></div>
+      <div class="animal-info">
+        <p class="animal-genus">Panthera leo</p>
+        <h3 class="animal-name">The Lion</h3>
+        <span class="animal-lesson-tag">Social Structure</span>
+        <p class="animal-excerpt">A pride is a masterclass in cooperative governance — every member has a role in survival.</p>
+        <button class="animal-cta">Discover Lesson</button>
+      </div>
+    </div>
+    <!-- Tiger -->
+    <div class="animal-card reveal" onclick="openModal('tiger')">
+      <img src="https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=800&q=80" alt="Tiger" loading="lazy">
+      <div class="animal-overlay"></div>
+      <div class="animal-info">
+        <p class="animal-genus">Panthera tigris</p>
+        <h3 class="animal-name">The Tiger</h3>
+        <span class="animal-lesson-tag">Solitary Mastery</span>
+        <p class="animal-excerpt">The tiger perfects the art of patience — a solitary hunter who commands vast territories alone.</p>
+        <button class="animal-cta">Discover Lesson</button>
+      </div>
+    </div>
+    <!-- Elephant -->
+    <div class="animal-card reveal" onclick="openModal('elephant')">
+      <img src="https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=800&q=80" alt="Elephant" loading="lazy">
+      <div class="animal-overlay"></div>
+      <div class="animal-info">
+        <p class="animal-genus">Loxodonta africana</p>
+        <h3 class="animal-name">The Elephant</h3>
+        <span class="animal-lesson-tag">Memory & Leadership</span>
+        <p class="animal-excerpt">The matriarch's memory is the herd's compass — encoding generations of survival wisdom.</p>
+        <button class="animal-cta">Discover Lesson</button>
+      </div>
+    </div>
+    <!-- Eagle -->
+    <div class="animal-card reveal" onclick="openModal('eagle')">
+      <img src="https://images.unsplash.com/photo-1611689342806-0863700ce1e4?w=800&q=80" alt="Eagle" loading="lazy">
+      <div class="animal-overlay"></div>
+      <div class="animal-info">
+        <p class="animal-genus">Aquila chrysaetos</p>
+        <h3 class="animal-name">The Eagle</h3>
+        <span class="animal-lesson-tag">Vision & Precision</span>
+        <p class="animal-excerpt">Sovereign of the sky, the eagle's 4x human visual acuity transforms altitude into absolute advantage.</p>
+        <button class="animal-cta">Discover Lesson</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENDANGERED -->
+<section id="endangered">
+  <div class="section-header reveal">
+    <span class="section-eyebrow">II. Critical Status</span>
+    <h2 class="section-title">On The <em>Brink</em></h2>
+    <div class="section-line" style="background: linear-gradient(to right, var(--danger), transparent);"></div>
+    <p class="section-subtitle">These species are locked in a final battle for existence. Their disappearance would unravel ecosystems built over millions of years.</p>
+  </div>
+  <div class="endangered-grid">
+    <!-- Rhino -->
+    <div class="endangered-card reveal" onclick="openModal('rhino')">
+      <div class="endangered-img-wrap">
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80" alt="Rhino" loading="lazy">
+      </div>
+      <div class="endangered-body">
+        <span class="status-badge"><span class="status-dot"></span>Critically Endangered</span>
+        <h3 class="endangered-name">White Rhinoceros</h3>
+        <p class="endangered-pop">Population: <strong>~20,000</strong></p>
+        <p class="endangered-desc">Ancient armor-bearer whose horn has made it the target of relentless poaching — a victim of myth, not medicine.</p>
+      </div>
+    </div>
+    <!-- Panda -->
+    <div class="endangered-card reveal" onclick="openModal('panda')">
+      <div class="endangered-img-wrap">
+        <img src="https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=600&q=80" alt="Giant Panda" loading="lazy">
+      </div>
+      <div class="endangered-body">
+        <span class="status-badge"><span class="status-dot"></span>Vulnerable</span>
+        <h3 class="endangered-name">Giant Panda</h3>
+        <p class="endangered-pop">Population: <strong>~1,864</strong></p>
+        <p class="endangered-desc">A conservation icon whose survival hinges on bamboo forest corridors — nature's most specialized ecological niche.</p>
+      </div>
+    </div>
+    <!-- Snow Leopard -->
+    <div class="endangered-card reveal" onclick="openModal('leopard')">
+      <div class="endangered-img-wrap">
+        <img src="https://images.unsplash.com/photo-1622728342132-9c9e4faeba48?w=600&q=80" alt="Snow Leopard" loading="lazy">
+      </div>
+      <div class="endangered-body">
+        <span class="status-badge"><span class="status-dot"></span>Vulnerable</span>
+        <h3 class="endangered-name">Snow Leopard</h3>
+        <p class="endangered-pop">Population: <strong>~4,000</strong></p>
+        <p class="endangered-desc">Ghost of the mountains — perfectly camouflaged against the Himalayas, this phantom predator fades with its habitat.</p>
+      </div>
+    </div>
+    <!-- Gorilla -->
+    <div class="endangered-card reveal" onclick="openModal('gorilla')">
+      <div class="endangered-img-wrap">
+        <img src="https://images.unsplash.com/photo-1530026454761-7b5c56888a0d?w=600&q=80" alt="Mountain Gorilla" loading="lazy">
+      </div>
+      <div class="endangered-body">
+        <span class="status-badge"><span class="status-dot"></span>Critically Endangered</span>
+        <h3 class="endangered-name">Mountain Gorilla</h3>
+        <p class="endangered-pop">Population: <strong>~1,063</strong></p>
+        <p class="endangered-desc">Our closest living cousin shares 98.3% of human DNA — and mirrors our social bonds, grief, and capacity for joy.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION HUB -->
+<section id="education">
+  <div class="section-header reveal">
+    <span class="section-eyebrow">III. The Living Classroom</span>
+    <h2 class="section-title">Educational <em>Hub</em></h2>
+    <div class="section-line"></div>
+    <p class="section-subtitle">Nature is the oldest and most rigorous classroom. These fundamental ecological concepts are written in the behaviour of every creature on Earth.</p>
+  </div>
+  <div class="edu-grid">
+    <!-- Food Chain -->
+    <div class="edu-card reveal" onclick="openModal('foodchain')">
+      <div class="edu-img-wrap">
+        <img src="https://images.unsplash.com/photo-1474511320723-9a56873867b5?w=800&q=80" alt="Food Chain" loading="lazy">
+        <span class="edu-num">01</span>
+      </div>
+      <div class="edu-body">
+        <span class="edu-tag">Ecology · Energy Flow</span>
+        <h3 class="edu-title">The Food Chain</h3>
+        <p class="edu-desc">From sun to soil to apex predator — every calorie tells a story of transformation, hierarchy, and inevitable loss.</p>
+        <div class="edu-divider"></div>
+        <p class="edu-keypoint"><strong>Key Lesson:</strong> Energy is transferred with only 10% efficiency between each trophic level, which is why apex predators are so rare.</p>
+      </div>
+    </div>
+    <!-- Camouflage -->
+    <div class="edu-card reveal" onclick="openModal('camouflage')">
+      <div class="edu-img-wrap">
+        <img src="https://images.unsplash.com/photo-1585170376521-ab6f28e8fda1?w=800&q=80" alt="Camouflage" loading="lazy">
+        <span class="edu-num">02</span>
+      </div>
+      <div class="edu-body">
+        <span class="edu-tag">Adaptation · Evolution</span>
+        <h3 class="edu-title">Camouflage</h3>
+        <p class="edu-desc">Invisibility is the oldest weapon in nature's arsenal — millions of years of selective pressure encoded into skin, fur, and scale.</p>
+        <div class="edu-divider"></div>
+        <p class="edu-keypoint"><strong>Key Lesson:</strong> Camouflage is not mimicry — it is evolutionary dialogue between predator and prey, each driving the other's perfection.</p>
+      </div>
+    </div>
+    <!-- Migration -->
+    <div class="edu-card reveal" onclick="openModal('migration')">
+      <div class="edu-img-wrap">
+        <img src="https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=800&q=80" alt="Migration" loading="lazy">
+        <span class="edu-num">03</span>
+      </div>
+      <div class="edu-body">
+        <span class="edu-tag">Behaviour · Navigation</span>
+        <h3 class="edu-title">Migration</h3>
+        <p class="edu-desc">The greatest journeys on Earth are made without maps or compasses — guided by stars, magnetism, and ancestral memory.</p>
+        <div class="edu-divider"></div>
+        <p class="edu-keypoint"><strong>Key Lesson:</strong> Migration reveals that animals possess navigational intelligence that rivals our most sophisticated technologies.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="section-header reveal">
+    <span class="section-eyebrow">IV. Visual Archive</span>
+    <h2 class="section-title">Portrait <em>Gallery</em></h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item reveal">
+      <img src="https://images.unsplash.com/photo-1503256207526-0d5523f39c13?w=1200&q=80" alt="Lion Gaze" loading="lazy">
+      <div class="gallery-caption">
+        <span class="gallery-caption-name">The Sovereign Gaze</span>
+        <span class="gallery-caption-desc">A lion's stare is 100 million years of predatory evolution in a single moment.</span>
+      </div>
+    </div>
+    <div class="gallery-item reveal">
+      <img src="https://images.unsplash.com/photo-1535338454770-8be927b5a00b?w=800&q=80" alt="Tiger Portrait" loading="lazy">
+      <div class="gallery-caption">
+        <span class="gallery-caption-name">Striped Solitude</span>
+        <span class="gallery-caption-desc">No two tigers share the same stripe pattern — nature's fingerprint of individuality.</span>
+      </div>
+    </div>
+    <div class="gallery-item reveal">
+      <img src="https://images.unsplash.com/photo-1521651201144-634f700b36ef?w=800&q=80" alt="Elephant Close" loading="lazy">
+      <div class="gallery-caption">
+        <span class="gallery-caption-name">Wrinkled Wisdom</span>
+        <span class="gallery-caption-desc">Elephants mourn their dead — a window into consciousness we are only beginning to understand.</span>
+      </div>
+    </div>
+    <div class="gallery-item reveal">
+      <img src="https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=800&q=80" alt="Lion Profile" loading="lazy">
+      <div class="gallery-caption">
+        <span class="gallery-caption-name">The Mane Event</span>
+        <span class="gallery-caption-desc">A darker mane signals higher testosterone, health, and genetic superiority in competition.</span>
+      </div>
+    </div>
+    <div class="gallery-item reveal">
+      <img src="https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=1200&q=80" alt="Wild Plains" loading="lazy">
+      <div class="gallery-caption">
+        <span class="gallery-caption-name">Kingdom Unbound</span>
+        <span class="gallery-caption-desc">The Serengeti hosts the largest terrestrial animal migration on Earth — 1.5 million wildebeest annually.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-brand">KINGDOM OF ZOO</div>
+    <p class="footer-tagline">Dedicated to the preservation of the world's most magnificent creatures and the education of those who will protect them.</p>
+  </div>
+  <div>
+    <p class="footer-col-title">Navigation</p>
+    <ul class="footer-links">
+      <li><a href="#royal">Royal Wildlife</a></li>
+      <li><a href="#endangered">Endangered Species</a></li>
+      <li><a href="#education">Educational Hub</a></li>
+      <li><a href="#gallery">Visual Gallery</a></li>
+    </ul>
+  </div>
+  <div>
+    <p class="footer-col-title">Conservation</p>
+    <ul class="footer-links">
+      <li><a href="#">Support a Species</a></li>
+      <li><a href="#">Adopt an Animal</a></li>
+      <li><a href="#">Research Archive</a></li>
+      <li><a href="#">Field Programs</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <span class="footer-copy">© 2025 Kingdom of Zoo · All Rights Reserved</span>
+  <span class="footer-copy">Conservation · Education · Legacy</span>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="closeModalOnBackdrop(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-img-wrap">
+      <img id="modal-img" src="" alt="">
+      <div class="modal-img-overlay"></div>
+    </div>
+    <div class="modal-body">
+      <p class="modal-category" id="modal-category">Category</p>
+      <h2 class="modal-title" id="modal-title">Title</h2>
+      <p class="modal-genus" id="modal-genus">Scientific name</p>
+      <span class="modal-lesson-tag" id="modal-lesson-tag">Lesson Tag</span>
+      <div class="modal-divider"></div>
+      <p class="modal-lesson-head">Key Lesson</p>
+      <p class="modal-lesson-body" id="modal-lesson-body">Lesson content here.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// ─── Custom Cursor ───────────────────────────────
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+  setTimeout(() => {
+    ring.style.left = mx + 'px';
+    ring.style.top = my + 'px';
+  }, 80);
+});
+
+document.querySelectorAll('a, button, .animal-card, .endangered-card, .edu-card, .gallery-item').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '20px'; cursor.style.height = '20px';
+    ring.style.width = '56px'; ring.style.height = '56px';
+    ring.style.borderColor = 'rgba(201,168,76,0.8)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px'; cursor.style.height = '12px';
+    ring.style.width = '36px'; ring.style.height = '36px';
+    ring.style.borderColor = 'rgba(201,168,76,0.5)';
+  });
+});
+
+// ─── Hero Parallax ──────────────────────────────
+const heroBg = document.getElementById('hero-bg');
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  if (scrolled < window.innerHeight) {
+    heroBg.style.transform = `translateY(${scrolled * 0.35}px) scale(1.1)`;
+  }
+}, { passive: true });
+
+// ─── Hero Entrance ──────────────────────────────
+window.addEventListener('load', () => {
+  gsap.timeline()
+    .to('#hero-eyebrow', { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' }, 0.3)
+    .to('#hero-title',   { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, 0.6)
+    .to('#hero-desc',    { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' }, 1.0)
+    .to('#hero-actions', { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' }, 1.3);
+});
+
+// ─── Reveal on Scroll ───────────────────────────
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+reveals.forEach(el => observer.observe(el));
+
+// ─── Nav Scroll Style ───────────────────────────
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('nav');
+  nav.style.background = window.scrollY > 80
+    ? 'rgba(5,6,8,0.97)'
+    : 'linear-gradient(180deg, rgba(5,6,8,0.95) 0%, transparent 100%)';
+}, { passive: true });
+
+// ─── Helper ─────────────────────────────────────
+function scrollToSection(sel) {
+  document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ─── Modal Data ─────────────────────────────────
+const modalData = {
+  lion: {
+    img: 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=900&q=85',
+    category: 'Royal Wildlife',
+    title: 'The Lion',
+    genus: 'Panthera leo · African Savanna',
+    tag: 'Social Structure & Cooperative Hunting',
+    lesson: `The lion is nature's most eloquent lesson in collaborative governance. A pride is not merely a family — it is a carefully structured society where roles are assigned, duties distributed, and the collective always supersedes the individual. Lionesses do 85% of all hunting, employing coordinated flanking maneuvers that require communication, trust, and rehearsed strategy. The dominant male's roar — audible up to 8 km — serves as territorial broadcast and social anchor. The lesson is profound: in the wild, individualism loses to collective intelligence every single time.`
+  },
+  tiger: {
+    img: 'https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=900&q=85',
+    category: 'Royal Wildlife',
+    title: 'The Tiger',
+    genus: 'Panthera tigris · Tropical Forests',
+    tag: 'Solitary Mastery & Territorial Intelligence',
+    lesson: `Where the lion teaches teamwork, the tiger is the ultimate study in self-reliance. A solitary apex predator, the tiger maintains territories spanning hundreds of square kilometers, patrolled through scent marking and vocalizations. Its striped coat — unique to each individual — disrupts outline in dappled forest light, a product of millions of years of co-evolution with its prey. The tiger's ambush technique demonstrates that patience is the highest form of power: a tiger may stalk a target for hours before committing to a sprint it wins in seconds.`
+  },
+  elephant: {
+    img: 'https://images.unsplash.com/photo-1564760055775-d63b17a55c44?w=900&q=85',
+    category: 'Royal Wildlife',
+    title: 'The Elephant',
+    genus: 'Loxodonta africana · African Savanna',
+    tag: 'Memory, Leadership & Ecological Engineering',
+    lesson: `The elephant is the living archive of its landscape. Led by a matriarch whose decades of experience encode migration routes, water sources, and predator territories, elephant herds move through landscapes with purposeful intelligence. Their spatial memory is legendary — capable of recalling locations visited decades prior. Beyond their social complexity, elephants are "ecosystem engineers": their feeding patterns create clearings used by hundreds of other species, and their footprints form waterholes that sustain entire dry-season ecosystems. Remove the elephant, and entire habitats collapse.`
+  },
+  eagle: {
+    img: 'https://images.unsplash.com/photo-1611689342806-0863700ce1e4?w=900&q=85',
+    category: 'Royal Wildlife',
+    title: 'The Golden Eagle',
+    genus: 'Aquila chrysaetos · Mountain Ranges',
+    tag: 'Vision, Precision & Aerial Dominance',
+    lesson: `The eagle's eye is among the most sophisticated optical instruments evolved in the animal kingdom — capable of resolving detail four to eight times more sharply than human vision at equivalent distances. Soaring on thermal columns without expending wing energy, the golden eagle surveys territories up to 3 km², identifying a rabbit from a mile away with pinpoint accuracy. Its lesson is one of leverage: by commanding the highest vantage point, the eagle transforms altitude into tactical superiority. In nature as in life, perspective is its own form of power.`
+  },
+  rhino: {
+    img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900&q=85',
+    category: 'Critically Endangered',
+    title: 'White Rhinoceros',
+    genus: 'Ceratotherium simum · Sub-Saharan Africa',
+    tag: 'Keystone Species & Conservation Crisis',
+    lesson: `The white rhinoceros has survived 50 million years of planetary upheaval, only to face extinction at the hands of a myth: the false belief that its horn holds medicinal value. Composed entirely of keratin — the same protein as human fingernails — rhinoceros horn has zero pharmacological properties. Yet poaching has reduced the Northern White Rhino to two surviving individuals. As a keystone grazer, the rhino shapes savanna vegetation structure for dozens of dependent species. Its lesson is a warning: no species is too ancient, too magnificent, or too large to be eliminated by human ignorance.`
+  },
+  panda: {
+    img: 'https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=900&q=85',
+    category: 'Vulnerable',
+    title: 'Giant Panda',
+    genus: 'Ailuropoda melanoleuca · Sichuan, China',
+    tag: 'Habitat Specialization & Conservation Symbol',
+    lesson: `The giant panda represents one of evolution's most extreme gambles: a carnivore's digestive system retooled to subsist almost entirely on bamboo — a plant so nutritionally poor that pandas must eat 12–38 kg daily. This specialization makes them acutely vulnerable to habitat fragmentation. When bamboo corridors are severed by roads or development, panda populations become isolated and genetically bottlenecked. Yet the panda's conservation story is one of rare hope: targeted protection has slowly grown wild populations. It teaches us that focused, sustained intervention can pull a species back from the brink.`
+  },
+  leopard: {
+    img: 'https://images.unsplash.com/photo-1622728342132-9c9e4faeba48?w=900&q=85',
+    category: 'Vulnerable',
+    title: 'Snow Leopard',
+    genus: 'Panthera uncia · Himalayan Range',
+    tag: 'Camouflage, Altitude & Ecosystem Balance',
+    lesson: `The snow leopard is so rarely observed that it has earned the name "ghost of the mountains." Its fur — patterned with rosettes that fracture its silhouette against Himalayan rock — represents millions of years of co-evolution with both prey and terrain. As an apex predator at altitudes above 5,000 metres, the snow leopard regulates blue sheep and ibex populations, preventing overgrazing that would devastate mountain vegetation. With fewer than 4,000 remaining, its disappearance would cascade downward through entire mountain ecosystems. It teaches us that even the most remote wilderness is connected — and vulnerable.`
+  },
+  gorilla: {
+    img: 'https://images.unsplash.com/photo-1530026454761-7b5c56888a0d?w=900&q=85',
+    category: 'Critically Endangered',
+    title: 'Mountain Gorilla',
+    genus: 'Gorilla beringei beringei · Virunga Mountains',
+    tag: 'Intelligence, Empathy & Shared Heritage',
+    lesson: `Sharing 98.3% of our DNA, the mountain gorilla is not merely our evolutionary cousin — it is a mirror. Gorilla societies exhibit complex emotional lives: they mourn their dead, form lasting friendships, play, grieve, and communicate with remarkable nuance. A silverback's leadership is less about brute force and more about diplomacy and conflict resolution within the troop. Yet with only 1,063 individuals remaining, concentrated in a single volcanic mountain range, they represent the most precarious of all great ape populations. Their survival is inseparable from regional political stability and community-based conservation. Their lesson: our fate and theirs are woven from the same thread.`
+  },
+  foodchain: {
+    img: 'https://images.unsplash.com/photo-1474511320723-9a56873867b5?w=900&q=85',
+    category: 'Educational Hub',
+    title: 'The Food Chain',
+    genus: 'Ecology · Trophic Energy Transfer',
+    tag: 'Producer → Consumer → Apex Predator',
+    lesson: `A food chain is not merely a diagram — it is the blueprint of all life on Earth. Energy flows from the sun into plants (producers), which are consumed by herbivores (primary consumers), which are then hunted by carnivores (secondary consumers), and finally controlled by apex predators at the pyramid's peak. At each trophic transfer, approximately 90% of energy is lost as heat. This "10% rule" explains why ecosystems can support vast numbers of grass but only a handful of lions. Remove any link — through extinction or habitat destruction — and the entire chain destabilizes in a cascade of ecological consequences called a trophic cascade.`
+  },
+  camouflage: {
+    img: 'https://images.unsplash.com/photo-1585170376521-ab6f28e8fda1?w=900&q=85',
+    category: 'Educational Hub',
+    title: 'Camouflage',
+    genus: 'Evolutionary Biology · Cryptic Adaptation',
+    tag: 'Cryptic Coloration & Evolutionary Arms Race',
+    lesson: `Camouflage is the physical record of an evolutionary arms race spanning millions of generations. Prey species develop coloring and patterns that render them invisible against their environment; predators simultaneously evolve sharper visual systems to detect them. This reciprocal pressure — prey becoming more invisible, predators becoming more perceptive — drives the complexity of both. Beyond simple color matching, advanced camouflage includes disruptive patterning (breaking up body outline), countershading (lighter undersides that neutralize shadow), and even behavioral camouflage — the art of moving like the environment itself moves. The lesson: survival is never static; it demands constant evolutionary negotiation.`
+  },
+  migration: {
+    img: 'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=900&q=85',
+    category: 'Educational Hub',
+    title: 'Migration',
+    genus: 'Animal Behaviour · Navigational Intelligence',
+    tag: 'Magnetoreception, Stars & Ancestral Memory',
+    lesson: `Animal migration is one of the most astonishing feats in the natural world — and one of the least understood. Arctic terns travel 90,000 km annually between poles, following seasonal food abundance. Monarch butterflies navigate from Canada to Mexico using a time-compensated sun compass. Humpback whales cross entire ocean basins with sub-kilometer accuracy using low-frequency sound and the Earth's magnetic field. What unites these journeys is that they are encoded in biology — not learned behaviour — representing millions of years of genetic memory. Climate change disrupts these ancient calendars, creating a deadly mismatch between migrant arrival and resource availability. Migration teaches us that nature operates on timescales we are only beginning to respect.`
+  }
+};
+
+// ─── Modal Functions ─────────────────────────────
+function openModal(key) {
+  const d = modalData[key];
+  if (!d) return;
+  document.getElementById('modal-img').src = d.img;
+  document.getElementById('modal-img').alt = d.title;
+  document.getElementById('modal-category').textContent = d.category;
+  document.getElementById('modal-title').textContent = d.title;
+  document.getElementById('modal-genus').textContent = d.genus;
+  document.getElementById('modal-lesson-tag').textContent = d.tag;
+  document.getElementById('modal-lesson-body').textContent = d.lesson;
+
+  const backdrop = document.getElementById('modal-backdrop');
+  backdrop.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  const backdrop = document.getElementById('modal-backdrop');
+  backdrop.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function closeModalOnBackdrop(e) {
+  if (e.target === document.getElementById('modal-backdrop')) closeModal();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ─── GSAP Card Hover ─────────────────────────────
+gsap.utils.toArray('.animal-card, .endangered-card, .edu-card').forEach(card => {
+  card.addEventListener('mouseenter', () => {
+    gsap.to(card, { y: -6, duration: 0.35, ease: 'power2.out' });
+  });
+  card.addEventListener('mouseleave', () => {
+    gsap.to(card, { y: 0, duration: 0.4, ease: 'power2.out' });
+  });
+});
+</script>
+</body>
+</html>
